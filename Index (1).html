@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sufi Virsa - Marquee & Marriage Hall - Admin Portal</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',Arial,sans-serif}
+body{background:#0f0f0f;color:#fff}
+header{background:linear-gradient(90deg,#8b0000,#d4af37);padding:15px 5%;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:100}
+header h2{font-size:22px}header span{font-size:12px;color:#ffeaa7}
+.hero{text-align:center;padding:35px 15px;background:linear-gradient(rgba(0,0,0,.7),rgba(0,0,0,.7)),url('https://images.unsplash.com/photo-1519167758481-83f550bb49b3?w=1200');background-size:cover}
+.hero h1{font-size:38px;color:#d4af37}.hero p{color:#ddd;margin-top:8px}
+.venues{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding:20px 5%}
+.venue{background:#1e1e1e;border:2px solid #d4af37;border-radius:14px;padding:18px;text-align:center;cursor:pointer}
+.venue.active{background:#d4af37;color:#000}.venue.active p{color:#000}
+.venue h3{font-size:18px}.venue p{color:#aaa;margin-top:6px;font-size:13px}
+section{padding:10px 5% 30px}.box{background:#1e1e1e;padding:20px;border-radius:14px;margin-bottom:18px;border:1px solid #333}
+label{font-size:13px;color:#d4af37;display:block;margin-top:10px}
+input,select,textarea{width:100%;padding:11px;margin:5px 0;border:1px solid #444;border-radius:8px;background:#2a2a2a;color:#fff}
+button{background:#d4af37;color:#000;border:none;padding:13px;border-radius:8px;font-weight:bold;cursor:pointer;width:100%;font-size:16px}
+button.small{width:auto;padding:7px 12px;font-size:13px;margin:2px}.red{background:#c0392b;color:#fff}.green{background:#27ae60;color:#fff}.blue{background:#2980b9;color:#fff}
+table{width:100%;border-collapse:collapse;margin-top:12px;font-size:13px}th,td{padding:9px;border-bottom:1px solid #333;text-align:left}th{background:#d4af37;color:#000}
+.calc{background:#fff8dc;color:#000;padding:15px;border-radius:10px;margin-top:12px}
+.calc b{font-size:18px}
+.hidden{display:none!important}
+.tabs{display:flex;gap:10px;margin-bottom:15px}.tabs button{flex:1}
+.stat{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:15px}.stat div{background:#d4af37;color:#000;padding:15px;border-radius:12px;text-align:center}.stat div b{font-size:20px;display:block}
+@media(max-width:600px){.venues{grid-template-columns:1fr}.stat{grid-template-columns:repeat(2,1fr)}.hero h1{font-size:28px}}
+</style>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+</head>
+<body>
+<header><div><h2>👑 SUFI VIRSA<br><span>MARQUEE & MARRIAGE HALL</span></h2></div><div style="text-align:right;font-size:12px">📍 Fatehpur & Chodhowal<br>📞 0300-0000000</div></header>
+<div class="hero"><h1>SUFI VIRSA</h1><p>Marriage Hall & Marquee - Booking & Hisab System<br><span style="color:#25D366">● ONLINE - SIRF ADMIN KE LIYE</span></p></div>
+
+<section id="loginSec"><div class="box" style="max-width:450px;margin:0 auto"><h2 style="color:#d4af37;text-align:center">🔐 Admin Login - 4 Admin</h2><p style="text-align:center;font-size:13px;color:#aaa;margin:8px 0">Sirf Admin Login kar sakta hai, Data Sirf Admin dekhega</p>
+<label>Admin Select Karo</label><select id="adminUser"><option value="admin1">Admin 1 - Owner</option><option value="admin2">Admin 2 - Manager</option><option value="admin3">Admin 3 - Staff</option><option value="admin4">Admin 4 - Staff</option></select>
+<label>Password</label><input type="password" id="adminPass" placeholder="Password likho">
+<button onclick="login()">Login Karo</button>
+<p style="font-size:12px;color:#888;text-align:center;margin-top:10px">Password: <b style="color:#fff">Sufi1234</b> - Sab Admin ka Same Password hai</p></div></section>
+
+<section id="mainSec" class="hidden">
+<div style="display:flex;justify-content:space-between;align-items:center"><h3 id="welcomeAdmin">Welcome Admin</h3><button class="small red" onclick="logout()" style="width:auto">Logout</button></div><br>
+<div class="stat"><div><b id="totalBookings">0</b>Total Bookings</div><div><b id="totalPersons">0</b>Total Bandy</div><div><b id="totalAmount">Rs. 0</b>Total Hisab</div><div><b id="totalAdvance">Rs. 0</b>Total Advance</div></div>
+
+<div class="venues">
+<div class="venue active" id="venue1" onclick="selectVenue('Sufi Virsa Marquee - Chodhowal')"><h3>⛺ SUFI VIRSA MARQUEE</h3><p><b>CHODHOWAL</b><br>Click karo</p></div>
+<div class="venue" id="venue2" onclick="selectVenue('Sufi Marriage Hall - Fatehpur')"><h3>🏛️ SUFI MARRIAGE HALL</h3><p><b>FATEHPUR</b><br>Click karo</p></div>
+<div class="venue" id="venue3" onclick="selectVenue('Sufi Marquee - Fatehpur')"><h3>⛺ SUFI MARQUEE</h3><p><b>FATEHPUR</b><br>Click karo</p></div>
+</div>
+<div class="box" style="text-align:center"><b>Selected Venue: <span id="selectedVenueText" style="color:#d4af37">Sufi Virsa Marquee - Chodhowal</span></b></div>
+
+<div class="tabs"><button onclick="showTab('booking')">📝 New Booking</button><button class="blue" onclick="showTab('list')">📋 Booking List</button></div>
+
+<div id="tabBooking">
+<div class="box"><h3 style="color:#d4af37">📝 New Booking / Data Entry - <span id="formVenue">Sufi Virsa Marquee - Chodhowal</span></h3>
+<label>📅 Date *</label><input type="date" id="bDate">
+<label>🎉 Event Name *</label><input id="bEvent" placeholder="Jaise: Shaadi, Barat, Walima, Mehndi, Birthday">
+<label>👤 Customer ka Naam *</label><input id="bCustomer" placeholder="Dulha / Customer ka Naam">
+<label>📞 Mobile Number *</label><input id="bPhone" placeholder="0300-1234567">
+<label>👥 Kitne Bandy *</label><input id="bPersons" type="number" placeholder="Jaise: 500" oninput="calc()">
+<label>🍽️ Dishes *</label><textarea id="bDishes" rows="2" placeholder="Jaise: Biryani, Karahi, Kheer, Salad, Cold Drink"></textarea>
+<label>⏰ Time *</label><select id="bTime"><option>Day - 12:00 PM to 4:00 PM</option><option>Evening - 6:00 PM to 10:00 PM</option><option>Night - 7:00 PM to 11:00 PM</option><option>Full Day</option></select>
+<label>💰 Per Head Rate (Rs.)</label><input id="bRate" type="number" placeholder="Jaise: 1200" oninput="calc()">
+<label>➕ Extra Charges (Rs.) - Decoration, Stage etc.</label><input id="bExtra" type="number" placeholder="0" value="0" oninput="calc()">
+<label>💵 Advance (Rs.)</label><input id="bAdvance" type="number" placeholder="Jaise: 50000" value="0" oninput="calc()">
+<div class="calc"><h3>🧮 Calculator - Auto Hisab</h3>
+<p>Kitne Bandy: <b id="cPersons">0</b> x Rate: <b id="cRate">0</b> = <b id="cFood">Rs. 0</b></p>
+<p>Extra Charges: <b id="cExtra">Rs. 0</b></p>
+<p style="font-size:18px">Total Bill: <b id="cTotal">Rs. 0</b></p>
+<p>Advance: <b id="cAdvance">Rs. 0</b></p>
+<p style="font-size:20px;color:#c0392b">Baaki (Remaining): <b id="cRemaining">Rs. 0</b></p>
+</div>
+<button onclick="saveBooking()" style="margin-top:12px">✅ Booking Save Karo - Online</button>
+<p style="font-size:12px;color:#888;text-align:center;margin-top:8px">Save hote hi 4 Admin ko Online nazar aayega</p>
+</div></div>
+
+<div id="tabList" class="hidden">
+<div class="box"><h3 style="color:#d4af37">📋 Sari Bookings - List</h3>
+<label>Search / Filter</label><input id="searchBox" onkeyup="render()" placeholder="Naam, Date, Event se Search karo">
+<label>Venue Filter</label><select id="filterVenue" onchange="render()"><option value="">Sab Venue</option><option>Sufi Virsa Marquee - Chodhowal</option><option>Sufi Marriage Hall - Fatehpur</option><option>Sufi Marquee - Fatehpur</option></select>
+<div style="overflow-x:auto"><table><thead><tr><th>Date</th><th>Venue</th><th>Event</th><th>Customer</th><th>Bandy</th><th>Dishes</th><th>Time</th><th>Total</th><th>Advance</th><th>Baaki</th><th>Action</th></tr></thead><tbody id="listBody"></tbody></table></div>
+<button class="green" onclick="printList()" style="margin-top:12px">🖨️ Print / PDF List</button>
+</div></div>
+</section>
+
+<footer style="text-align:center;padding:20px;color:#888;font-size:13px">© 2026 Sufi Virsa - Marquee & Marriage Hall | Admin Only - Online Data</footer>
+
+<script>
+const firebaseConfig = { apiKey: "AIzaSyDEbvl3wGZ-BFlNLJFIj8clnezkT89o11g", authDomain: "annex-college.firebaseapp.com", projectId: "annex-college", storageBucket: "annex-college.firebasestorage.app", messagingSenderId: "213076133625", appId: "1:213076133625:web:a6b6317aa8da303cc1c428" };
+firebase.initializeApp(firebaseConfig);
+const db = firebase.firestore();
+let bookings=[]; let selectedVenue='Sufi Virsa Marquee - Chodhowal'; let currentAdmin='';
+const passwords={admin1:'Sufi1234',admin2:'Sufi1234',admin3:'Sufi1234',admin4:'Sufi1234'};
+const adminNames={admin1:'Admin 1 - Owner',admin2:'Admin 2 - Manager',admin3:'Admin 3 - Staff',admin4:'Admin 4 - Staff'};
+function login(){ let u=document.getElementById('adminUser').value; let p=document.getElementById('adminPass').value; if(p===passwords[u]){ currentAdmin=u; document.getElementById('loginSec').classList.add('hidden'); document.getElementById('mainSec').classList.remove('hidden'); document.getElementById('welcomeAdmin').innerText='Welcome '+adminNames[u]+' ✅'; } else alert('Wrong Password!'); }
+function logout(){ document.getElementById('mainSec').classList.add('hidden'); document.getElementById('loginSec').classList.remove('hidden'); document.getElementById('adminPass').value=''; }
+function selectVenue(v){ selectedVenue=v; document.getElementById('selectedVenueText').innerText=v; document.getElementById('formVenue').innerText=v; document.getElementById('venue1').classList.toggle('active',v==='Sufi Virsa Marquee - Chodhowal'); document.getElementById('venue2').classList.toggle('active',v==='Sufi Marriage Hall - Fatehpur'); document.getElementById('venue3').classList.toggle('active',v==='Sufi Marquee - Fatehpur'); }
+function showTab(t){ document.getElementById('tabBooking').classList.toggle('hidden',t!=='booking'); document.getElementById('tabList').classList.toggle('hidden',t!=='list'); }
+function calc(){ let persons=Number(document.getElementById('bPersons').value||0); let rate=Number(document.getElementById('bRate').value||0); let extra=Number(document.getElementById('bExtra').value||0); let adv=Number(document.getElementById('bAdvance').value||0); let food=persons*rate; let total=food+extra; let rem=total-adv; document.getElementById('cPersons').innerText=persons; document.getElementById('cRate').innerText='Rs. '+rate; document.getElementById('cFood').innerText='Rs. '+food; document.getElementById('cExtra').innerText='Rs. '+extra; document.getElementById('cTotal').innerText='Rs. '+total; document.getElementById('cAdvance').innerText='Rs. '+adv; document.getElementById('cRemaining').innerText='Rs. '+rem; return {food,total,rem}; }
+async function saveBooking(){ let date=document.getElementById('bDate').value, event=document.getElementById('bEvent').value.trim(), cust=document.getElementById('bCustomer').value.trim(), phone=document.getElementById('bPhone').value.trim(), persons=document.getElementById('bPersons').value, dishes=document.getElementById('bDishes').value.trim(), time=document.getElementById('bTime').value, rate=Number(document.getElementById('bRate').value||0), extra=Number(document.getElementById('bExtra').value||0), adv=Number(document.getElementById('bAdvance').value||0); if(!date||!event||!cust||!persons){alert('Date, Event, Customer, Bandy zaroori hai');return;} let c=calc(); await db.collection('sufi_bookings').add({venue:selectedVenue,date,event,cust,phone,persons:Number(persons),dishes,time,rate,extra,adv,total:c.total,remaining:c.rem,by:currentAdmin,created:Date.now()}); alert('✅ Booking Save Ho Gayi - '+selectedVenue); document.getElementById('bEvent').value=document.getElementById('bCustomer').value=document.getElementById('bPhone').value=document.getElementById('bPersons').value=document.getElementById('bDishes').value=document.getElementById('bRate').value=''; document.getElementById('bExtra').value='0'; document.getElementById('bAdvance').value='0'; calc(); showTab('list'); }
+async function delBooking(id){ if(confirm('Delete karna hai?')) await db.collection('sufi_bookings').doc(id).delete(); }
+function render(){ let q=(document.getElementById('searchBox').value||'').toLowerCase(); let fv=document.getElementById('filterVenue').value; let list=bookings.filter(b=>{ if(fv && b.venue!==fv) return false; return (b.event+b.cust+b.date+b.phone).toLowerCase().includes(q); }); document.getElementById('listBody').innerHTML=list.map(b=>`<tr><td>${b.date}</td><td>${b.venue}</td><td>${b.event}</td><td>${b.cust}<br>${b.phone}</td><td>${b.persons}</td><td>${b.dishes}</td><td>${b.time}</td><td>Rs. ${b.total}</td><td>Rs. ${b.adv}</td><td style="color:#ff6b6b;font-weight:bold">Rs. ${b.remaining}</td><td><button class="small red" onclick="delBooking('${b.id}')">Del</button></td></tr>`).join('')||'<tr><td colspan=11 style="text-align:center">Koi Booking nahi</td></tr>'; document.getElementById('totalBookings').innerText=bookings.length; document.getElementById('totalPersons').innerText=bookings.reduce((a,b)=>a+Number(b.persons||0),0); document.getElementById('totalAmount').innerText='Rs. '+bookings.reduce((a,b)=>a+Number(b.total||0),0); document.getElementById('totalAdvance').innerText='Rs. '+bookings.reduce((a,b)=>a+Number(b.adv||0),0); }
+function printList(){ window.print(); }
+db.collection('sufi_bookings').orderBy('created','desc').onSnapshot(snap=>{ bookings=snap.docs.map(d=>({id:d.id,...d.data()})); render(); });
+</script>
+</body>
+</html>
